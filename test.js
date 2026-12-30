@@ -251,6 +251,22 @@ describe("verification sessions", () => {
     });
   });
 
+  it("creates a session on the channel given", async () => {
+    route("POST", "VerificationSessions", [201, { sid: SESSION.sid, url: "https://verify/#vst_x" }]);
+
+    await sf.createSession({
+      to: "+9779841000001",
+      returnUrl: "https://app.example.com/verified",
+      channel: "WHATSAPP",
+    });
+
+    assert.deepEqual(last().body, {
+      To: "+9779841000001",
+      ReturnUrl: "https://app.example.com/verified",
+      Channel: "WHATSAPP",
+    });
+  });
+
   it("throws the server's code and message for a refused create", async () => {
     route("POST", "VerificationSessions", envelope(400, "no_return_origin", "Add a return origin."));
 
@@ -324,6 +340,14 @@ describe("direct sends", () => {
 
     assert.equal(result.verified, true);
     assert.deepEqual(last().body, { VerificationSid: "VE1", Code: "123456" });
+  });
+
+  it("sends on the channel given", async () => {
+    route("POST", "Verifications", [201, { sid: "VE1", status: "PENDING" }]);
+
+    await sf.send("+9779841000001", { channel: "WHATSAPP" });
+
+    assert.deepEqual(last().body, { To: "+9779841000001", Channel: "WHATSAPP" });
   });
 
   it("answers a wrong code instead of throwing", async () => {

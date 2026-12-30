@@ -4,6 +4,14 @@ All notable changes to this package are recorded here. The project follows
 [Semantic Versioning](https://semver.org/); while the version is below 1.0.0, a
 minor release may change behaviour, and every such change is listed.
 
+## 0.3.0 — unreleased
+
+### Added
+
+- `send` and `createSession` take an optional `channel`, which accounts on
+  fine-grained pricing must name on every send. Leave it out on blended
+  pricing.
+
 ## 0.2.0 — 2026-10-12
 
 ### Removed

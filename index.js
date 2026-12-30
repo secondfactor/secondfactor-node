@@ -33,7 +33,7 @@
  * redirect names: redirects are refused rather than followed.
  */
 
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
 const DEFAULT_BASE_URL = "https://api.secondfactor.ai";
 const USER_AGENT = `secondfactor-node/${VERSION}`;
 
@@ -115,13 +115,17 @@ class SecondFactor {
    * verification. Resolves with `url`, the hosted verification page: redirect
    * the user there. `url` is returned only this once. Store the returned `sid`
    * against the user's pending sign-in.
+   *
+   * Pass `channel` only on fine-grained pricing, which requires it; every code
+   * in the session is sent on that channel.
    */
-  async createSession({ to, returnUrl, clientReferenceId, templateSid } = {}) {
+  async createSession({ to, returnUrl, clientReferenceId, templateSid, channel } = {}) {
     return this._request("POST", await this._servicePath("VerificationSessions"), {
       To: to,
       ReturnUrl: returnUrl,
       ClientReferenceId: clientReferenceId,
       TemplateSid: templateSid,
+      Channel: channel,
     });
   }
 
@@ -167,14 +171,15 @@ class SecondFactor {
    * Sending again to the same number is a new verification and is charged
    * again; that is how a resend works. Pass `idempotencyKey`, new for each user
    * action, to retry one safely. Pass `code` only if you generate codes
-   * yourself; you then check it yourself too.
+   * yourself; you then check it yourself too. Pass `channel` only on
+   * fine-grained pricing, which requires it.
    */
-  async send(to, { code, templateSid, idempotencyKey } = {}) {
+  async send(to, { code, templateSid, channel, idempotencyKey } = {}) {
     const headers = idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {};
     return this._request(
       "POST",
       await this._servicePath("Verifications"),
-      { To: to, Code: code, TemplateSid: templateSid },
+      { To: to, Code: code, TemplateSid: templateSid, Channel: channel },
       { headers },
     );
   }
