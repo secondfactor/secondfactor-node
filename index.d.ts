@@ -67,7 +67,7 @@ export interface CreateSessionParams {
   returnUrl: string;
   clientReferenceId?: string;
   templateSid?: string;
-  /** Required on fine-grained pricing, ignored otherwise: `SMS`, `WHATSAPP`, `VIBER`, `RCS` or `SNA`, in either case. */
+  /** Required on fine-grained pricing, ignored otherwise: `SMS`, `WHATSAPP`, `VIBER` or `RCS`, in either case. */
   channel?: string;
 }
 
@@ -90,7 +90,7 @@ export declare class SecondFactor {
     options?: {
       code?: string;
       templateSid?: string;
-      /** Required on fine-grained pricing, ignored otherwise: `SMS`, `WHATSAPP`, `VIBER`, `RCS` or `SNA`, in either case. */
+      /** Required on fine-grained pricing, ignored otherwise: `SMS`, `WHATSAPP`, `VIBER` or `RCS`, in either case. */
       channel?: string;
       idempotencyKey?: string;
     },
