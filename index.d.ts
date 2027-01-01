@@ -67,6 +67,8 @@ export interface CreateSessionParams {
   returnUrl: string;
   clientReferenceId?: string;
   templateSid?: string;
+  /** Required on fine-grained pricing, ignored otherwise: `SMS`, `WHATSAPP`, `VIBER` or `RCS`, in either case. */
+  channel?: string;
 }
 
 export interface VerifiedSession {
@@ -85,7 +87,13 @@ export declare class SecondFactor {
   verifySession(storedSid: string, returnToken: string | null | undefined): Promise<VerifiedSession>;
   send(
     to: string,
-    options?: { code?: string; templateSid?: string; idempotencyKey?: string },
+    options?: {
+      code?: string;
+      templateSid?: string;
+      /** Required on fine-grained pricing, ignored otherwise: `SMS`, `WHATSAPP`, `VIBER` or `RCS`, in either case. */
+      channel?: string;
+      idempotencyKey?: string;
+    },
   ): Promise<Verification>;
   check(verificationSid: string, code: string | number): Promise<Verification & { verified: boolean }>;
   serviceSid(): Promise<string>;

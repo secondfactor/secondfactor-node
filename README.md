@@ -78,6 +78,26 @@ Sending again to the same number is a new verification with a new `sid` and is
 charged again. Pass a fresh `idempotencyKey` per user action so a retried
 request is never charged twice.
 
+## Choosing the channel (fine-grained pricing)
+
+Only an account on fine-grained pricing chooses the channel, and it must name
+one on every direct send and every hosted session:
+
+```js
+await sf.send("+9779841000001", { channel: "WHATSAPP" });
+
+await sf.createSession({
+  to: "+9779841000001",
+  returnUrl: "https://app.example.com/verified",
+  channel: "WHATSAPP",
+});
+```
+
+The code is sent on that channel only and charged at its price; there is no
+fallback to another channel. On blended pricing, the default, `channel` is
+ignored, so leave it out. The values are `SMS`, `WHATSAPP`, `VIBER` and
+`RCS`, in either case, limited to the channels we have enabled.
+
 ## Errors
 
 Every refused request throws `SecondFactorError` with:
@@ -95,6 +115,9 @@ Every refused request throws `SecondFactorError` with:
 | `already_confirmed` | `verifySession` | Confirmed before; treat as a replay. |
 | `expired`, `locked`, `already_verified` | `check` | This verification can never succeed. Send a new code. |
 | `unroutable` | `send`, `createSession` | Not a valid E.164 number. |
+| `channel_required` | `send`, `createSession` | Your account is on fine-grained pricing and no `channel` was given. |
+| `unknown_channel` | `send`, `createSession` | `channel` is not one of the channels we have enabled. |
+| `channel_unavailable` | `send`, `createSession` | That channel cannot carry this send. |
 | `rate_limited`, `burst` | `send` | Too many codes to this number. Try later. |
 | `insufficient_funds` | `send` | Top up your balance. |
 | `invalid_response` | any | A successful answer was not the JSON the API sends. |
